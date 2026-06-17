@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Molder LP Geometry Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Linear Optimization Teaching App</p>
+      <h1>Custom Molder LP Geometry Explorer</h1>
+      <p class="subtitle">Construct the feasible region, sweep iso-profit lines, rotate the objective, and perturb constraints.</p>
+    </div>
+    <div class="top-actions">
+      <button class="primary" id="resetDefault">Reset Custom Molder</button>
+      <button id="printView">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="panel left-panel">
+      <section class="card">
+        <h2>1. Model</h2>
+        <p class="small">Decision variables are measured in hundreds of cases.</p>
+        <div id="modelEquations" class="equations"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Feasible region builder</h2>
+        <p class="small">Turn constraints on in the same order used in the lecture geometry.</p>
+        <div class="step-grid">
+          <button data-step="0" class="stepButton">Clear</button>
+          <button data-step="1" class="stepButton">Non-negativity</button>
+          <button data-step="2" class="stepButton">+ Production</button>
+          <button data-step="3" class="stepButton">+ Storage</button>
+          <button data-step="4" class="stepButton">+ Demand</button>
+        </div>
+        <div id="constraintChecklist" class="checklist"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. Scenarios</h2>
+        <label class="field">
+          <span>Load a teaching scenario</span>
+          <select id="scenarioSelect">
+            <option value="default">Custom molder: bounded optimum</option>
+            <option value="c1Low">Objective rotates to x₂-only vertex</option>
+            <option value="c1High">Objective rotates to demand/production vertex</option>
+            <option value="multiple">Multiple optima along an edge</option>
+            <option value="rhsTight">Tighten production capacity</option>
+            <option value="infeasible">Infeasible contradictory constraints</option>
+            <option value="unbounded">Unbounded with respect to objective</option>
+          </select>
+        </label>
+        <p id="scenarioNote" class="scenario-note"></p>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="statusBar" class="status-bar"></div>
+      <div class="chart-card">
+        <svg id="plot" role="img" aria-label="Two dimensional linear programming plot"></svg>
+      </div>
+      <div id="explainBox" class="explain-box"></div>
+      <div class="table-grid">
+        <section class="mini-card">
+          <h3>Vertices</h3>
+          <div id="verticesTable"></div>
+        </section>
+        <section class="mini-card">
+          <h3>Constraint status at optimum</h3>
+          <div id="bindingTable"></div>
+        </section>
+      </div>
+    </section>
+
+    <aside class="panel right-panel">
+      <section class="card">
+        <h2>4. Objective function</h2>
+        <div class="objective-box" id="objectiveFormula"></div>
+        <div class="dual-control">
+          <label for="c1Range">c₁: profit for x₁</label>
+          <input id="c1Range" type="range" min="-500" max="2000" step="10" />
+          <input id="c1Input" type="number" step="10" />
+        </div>
+        <div class="dual-control">
+          <label for="c2Range">c₂: profit for x₂</label>
+          <input id="c2Range" type="range" min="-500" max="2000" step="10" />
+          <input id="c2Input" type="number" step="10" />
+        </div>
+        <div class="readout" id="objectiveReadout"></div>
+        <div class="dual-control">
+          <label for="alphaRange">Iso-profit line α</label>
+          <input id="alphaRange" type="range" step="10" />
+          <input id="alphaInput" type="number" step="10" />
+        </div>
+        <div class="button-row">
+          <button id="snapOptimum">Snap line to optimum</button>
+          <button id="animateSweep">Animate sweep</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Constraint editor</h2>
+        <p class="small">Edit coefficients to see the feasible region expand, shrink, vanish, or become unbounded.</p>
+        <div class="table-scroll">
+          <table class="constraint-editor" id="constraintTable">
+            <thead>
+              <tr>
+                <th>On</th>
+                <th>Name</th>
+                <th>a₁</th>
+                <th>a₂</th>
+                <th>Sense</th>
+                <th>RHS</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="button-row">
+          <button id="addConstraint">Add constraint</button>
+          <button id="autoScale">Auto-scale axes</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6. Axes</h2>
+        <div class="axis-grid">
+          <label>x max <input id="xMaxInput" type="number" min="1" step="1"></label>
+          <label>y max <input id="yMaxInput" type="number" min="1" step="1"></label>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <p>Tip: use the scenario menu first, then ask students to predict how the feasible region, objective line, and optimal vertex will change before moving a slider.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
